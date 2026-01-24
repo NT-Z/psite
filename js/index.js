@@ -13,7 +13,7 @@ function appendToDisplay(input) {
         display.value += input;
     }
 
-    // Scroll to the right whenever input changes
+    // Scroll to the right so the latest numbers are visible
     display.scrollLeft = display.scrollWidth;
 }
 
@@ -40,20 +40,21 @@ function backspace() {
     display.scrollLeft = display.scrollWidth;
 }
 
-// Function to trigger button "active" effect
+// Trigger button "active" effect for keyboard presses
 function pressButtonEffect(key) {
     let button;
 
-    // Map keys to buttons
-    if (key === "Enter") button = document.querySelector("#keys button:nth-child(15)"); // "=" button
-    else if (key === "Backspace") button = document.querySelector(".operator-btn-C"); // "C" button
-    else button = Array.from(document.querySelectorAll("#keys button")).find(
-        btn => btn.textContent === key
-    );
+    if (key === "Enter") button = document.querySelector("#keys button:nth-child(15)"); // "="
+    else if (key === "Backspace") button = document.querySelector(".operator-btn-C"); // "C"
+    else {
+        button = Array.from(document.querySelectorAll("#keys button")).find(
+            btn => btn.textContent === key
+        );
+    }
 
     if (!button) return;
 
-    button.classList.add("active"); // Add temporary active class
+    button.classList.add("active");
     setTimeout(() => {
         button.classList.remove("active");
     }, 150);
@@ -75,4 +76,3 @@ document.addEventListener("keydown", (e) => {
         pressButtonEffect("Backspace");
     }
 });
-
