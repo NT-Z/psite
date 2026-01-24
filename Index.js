@@ -1,31 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home - Zain Abid</title>
-    <link rel="stylesheet" href="./css/styles.css">
-</head>
-<body>
+const display = document.getElementById("display");
+const operators = ["+", "-", "*", "/"];
 
-<header>
-    <div class="container">
-        <a href="index.html"><img src="./images/LOGO.PNG" class="LOGO" alt="Logo"></a>
-        <h4>Zain Abid</h4>
-        <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="https://NT-Z.github.io/schl/">(; </a></li>
-            <li><a href="suport.html">Support</a></li>
-        </ul>
-    </div>
-</header>
+function appendToDisplay(input) {
+    if (display.value === "Error") {
+        if (!isNaN(input) || input === ".") {
+            display.value = input;
+            return;
+        } else return;
+    }
+    const lastChar = display.value.slice(-1);
+    if (operators.includes(lastChar) && operators.includes(input)) return;
+    display.value += input;
+}
 
-<main class="page-content">
-    <h1>Welcome to Zain Abid's Website</h1>
-    <p>This is the home page. Add your content here.</p>
-</main>
+function clearDisplay() {
+    display.value = "";
+}
 
-<script src="./js/index.js"></script>
-</body>
-</html>
+function calculate() {
+    try {
+        display.value = eval(display.value);
+    } catch {
+        display.value = "Error";
+    }
+}
+
+function backspace() {
+    if (display.value === "Error") display.value = "";
+    else display.value = display.value.slice(0, -1);
+}
+
+// Keyboard support (physical keyboards only)
+document.addEventListener("keydown", (e) => {
+    const allowedKeys = "0123456789+-*/.";
+    if (allowedKeys.includes(e.key)) appendToDisplay(e.key);
+    if (e.key === "Enter") calculate();
+    if (e.key === "Backspace") backspace();
+});
