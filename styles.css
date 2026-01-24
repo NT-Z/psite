@@ -1,150 +1,43 @@
-
-  html, body, header {
+/* ------------------ GLOBAL ------------------ */
+html, body {
     margin: 0;
     padding: 0;
     background-color: white;
-  }
+    font-family: Arial, sans-serif;
+}
 
-  .container{
-    margin: 0;
-    padding: 0;
-    width: 100vw;
+/* ------------------ HEADER & NAV ------------------ */
+.container {
+    width: 100%;
+    padding: 0 1em;
     height: 9vh;
     background-color: #211f26;
     display: flex;
     align-items: center;
-    justify-content: space-around;
+    justify-content: space-between;
     box-shadow: 3px 5px 5px rgb(0, 0, 0, 0.2);
-  }
-  
-  h4{
-padding: 1em;
-color: #EDDB92;
-letter-spacing: 3px;
-width: 65px;
-font-size: large;
-  }
-  
-  
-  ul, li {
-list-style: none;
-display: flex;
-padding: 1em;
-margin: 0;
-  }
-
-li{
-cursor: pointer;
-transition: all .5s ease-in-out;
-margin: 0.5em;
-padding: 10px 15px;
-color: #EDDB92;
-border-radius: 20px;
+    flex-wrap: wrap; /* wrap nav items if screen is small */
 }
 
-li:hover {
-background-color: #100824;
-box-shadow: 3px 5px 5px;
-
-
-
-}
-
-.LOGO{
-position: absolute;
-height: 9vh;
-left: 0px;
-width: 65px;
-top: 0; 
-margin: 0;
-padding: 0;
-display: flex;
-}
-
-
-
-.support{
-  color: #EDDB92;
-  }
-
-  .dis{
-color: #EDDB92;
-  }
-
-  .about{
-color: #EDDB92;
-  }
-
-  .home{
-color: #EDDB92;
-  }
-
-
-#calculator{
-  margin-top: 15px;
-  margin-left: 15px;
-  font-family: Arial, sans-serif; 
-  background-color: #EDDB92;
-  border-radius: 50px;
-  max-width: 500px;
-  overflow: hidden;
-}
-
-#display{
-  width: 100%;
-  height: 50px;
-  padding: 20px;
-  font-size: 45px;
-  color: aqua;
-  background-color: #100824;
-  text-align: left;
-  border: none;
-  
-
-}
-
-#keys{
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  padding: 25px;
-
-
-}
-  button{
-    width: 100px;
-    height: 100px;
-    border-radius: 50px;
-    border: none;
-    background-color: #100824;
+h4 {
+    padding: 1em;
     color: #EDDB92;
-    font-size: 3rem;
-    font-weight: bold;
-    cursor: pointer;
+    letter-spacing: 3px;
+    font-size: 1.5rem;
+}
 
-  }
-  button:hover{
-    background-color: #49269b;
-  }
-  button:active{
-    background-color: #100824;
-  }
- .operator-btn{
-  color: black;
-  background-color: #ff7700;
- }
- .operator-btn:hover{
-  background-color: #f69b4c;
- }
- .operator-btn:active{
-  background-color: #ff7700;
- }
- .operator-btn-C{
-  background-color: red;
- }
- .operator-btn-C:hover{
-  background-color: rgb(255, 63, 63);
- }
- .operator-btn-C:active{
-  background-color: red;
- }
+ul {
+    display: flex;
+    flex-wrap: wrap; /* wrap nav items on small screens */
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 0.5em;
+}
+
+li {
+    cursor: pointer;
+    transition: all 0.5s ease-in-out;
+    padding: 10px 15px;
+    color: #EDDB92;
+    border-radius:
