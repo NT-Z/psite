@@ -2,75 +2,57 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Support</title>
-    <link rel="stylesheet" href="styles.css">
-
-     
-
-
+    <title>Support - Zain Abid</title>
+    <link rel="stylesheet" href="./css/styles.css">
 </head>
-<body> 
-   <header>
-       <div class="container">
-        <h4>Zain Abid</h4>
-       <ul>
-            <li><a class="home" style="text-decoration: none" href="index.html">Home </a></li>
-            <li><a class="about" style="text-decoration: none" href="about.html">About </a></li>
-            <li><a class="dis" style="text-decoration: none" href="https://NT-Z.github.io/schl/">(; </a></li> 
-            <li><a class="support" style="text-decoration: none" href="suport.html">Suport </a></li> 
-            
-       </ul>
-    
-    </div>
-<p><a<b>SUPPORT</b></p> 
-<p>please contact our support team at.....</p>
-<p><b> is a simple little calculater i made!</b></p>
-<head>
-    <body>
+<body>
 
-        <div id="calculator">
+<header>
+    <div class="container">
+        <a href="index.html"><img src="./images/LOGO.PNG" class="LOGO" alt="Logo"></a>
+        <h4>Zain Abid</h4>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="https://NT-Z.github.io/schl/">(; </a></li>
+            <li><a href="suport.html">Support</a></li>
+        </ul>
+    </div>
+</header>
+
+<main class="page-content">
+    <section class="support-text">
+        <h2>SUPPORT</h2>
+        <p>Please contact our support team at: <b>support@example.com</b></p>
+    </section>
+
+    <section id="calculator">
         <input id="display" readonly>
         <div id="keys">
-            <button onclick="appendToDisplay('+')"class=operator-btn>+</button>
             <button onclick="appendToDisplay('7')">7</button>
             <button onclick="appendToDisplay('8')">8</button>
             <button onclick="appendToDisplay('9')">9</button>
-            <button onclick="appendToDisplay('-')"class=operator-btn>-</button>
+            <button onclick="appendToDisplay('+')" class="operator-btn">+</button>
+
             <button onclick="appendToDisplay('4')">4</button>
             <button onclick="appendToDisplay('5')">5</button>
             <button onclick="appendToDisplay('6')">6</button>
-            <button onclick="appendToDisplay('*')"class=operator-btn>*</button>
+            <button onclick="appendToDisplay('-')" class="operator-btn">-</button>
+
             <button onclick="appendToDisplay('1')">1</button>
             <button onclick="appendToDisplay('2')">2</button>
             <button onclick="appendToDisplay('3')">3</button>
-            <button onclick="appendToDisplay('/')"class=operator-btn>/</button>
+            <button onclick="appendToDisplay('*')" class="operator-btn">*</button>
+
             <button onclick="appendToDisplay('0')">0</button>
             <button onclick="appendToDisplay('.')">.</button>
             <button onclick="calculate()">=</button>
-            <button onclick="cleardisplay()"class=operator-btn-C>C</button>
+            <button onclick="clearDisplay()" class="operator-btn-C">C</button>
         </div>
-    </div>
+    </section>
+</main>
 
-
-     <script src="Index.js"></script>
-
-    </body>
-
-
-
-</head>
-
-
-    <div>
-<a href="~"><img src="LOGO.PNG" width="100" class="LOGO"></a>
-
-
-
-   </div>
-   </header>
-
+<script src="./js/index.js"></script>
 </body>
 </html>
-
