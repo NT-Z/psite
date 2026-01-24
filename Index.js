@@ -1,68 +1,31 @@
-// Get the display element
-const display = document.getElementById("display");
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Zain Abid</title>
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
 
-// List of operators
-const operators = ["+", "-", "*", "/"];
+<header>
+    <div class="container">
+        <a href="index.html"><img src="./images/LOGO.PNG" class="LOGO" alt="Logo"></a>
+        <h4>Zain Abid</h4>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="https://NT-Z.github.io/schl/">(; </a></li>
+            <li><a href="suport.html">Support</a></li>
+        </ul>
+    </div>
+</header>
 
-// Append input to display
-function appendToDisplay(input) {
-    // If display shows "Error" and user presses a number or decimal, reset
-    if (display.value === "Error") {
-        if (!isNaN(input) || input === ".") {
-            display.value = input;
-            return;
-        } else {
-            return; // ignore operators after error
-        }
-    }
+<main class="page-content">
+    <h1>Welcome to Zain Abid's Website</h1>
+    <p>This is the home page. Add your content here.</p>
+</main>
 
-    // Prevent double operators
-    const lastChar = display.value.slice(-1);
-    if (operators.includes(lastChar) && operators.includes(input)) {
-        return;
-    }
-
-    display.value += input;
-}
-
-// Clear display
-function clearDisplay() {
-    display.value = "";
-}
-
-// Calculate the expression
-function calculate() {
-    try {
-        // Evaluate the expression
-        display.value = eval(display.value);
-    } catch {
-        display.value = "Error";
-    }
-}
-
-// Backspace function
-function backspace() {
-    if (display.value === "Error") {
-        display.value = "";
-    } else {
-        display.value = display.value.slice(0, -1);
-    }
-}
-
-// ------------------- Keyboard support -------------------
-// Works only with physical keyboards, no virtual keyboard on mobile
-document.addEventListener("keydown", (e) => {
-    const allowedKeys = "0123456789+-*/.";
-
-    if (allowedKeys.includes(e.key)) {
-        appendToDisplay(e.key);
-    }
-
-    if (e.key === "Enter") {
-        calculate();
-    }
-
-    if (e.key === "Backspace") {
-        backspace();
-    }
-});
+<script src="./js/index.js"></script>
+</body>
+</html>
