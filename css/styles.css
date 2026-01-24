@@ -3,7 +3,7 @@ html, body {
     margin: 0;
     padding: 0;
     width: 100%;
-    overflow-x: hidden; /* Prevent horizontal scroll */
+    overflow-x: hidden;
     font-family: Arial, sans-serif;
     box-sizing: border-box;
 }
@@ -61,6 +61,16 @@ ul.nav-links li a:hover {
     box-shadow: 3px 5px 5px rgba(0,0,0,0.2);
 }
 
+/* Nav link active effect for mobile / touch devices */
+@media (hover: none) and (pointer: coarse) {
+    ul.nav-links li a:active {
+        background-color: #100824;
+        box-shadow: 3px 5px 5px rgba(0,0,0,0.2);
+        transform: scale(0.95);
+        transition: transform 0.1s;
+    }
+}
+
 /* ------------------ PAGE CONTENT ------------------ */
 .page-content {
     max-width: 1200px;
@@ -95,17 +105,17 @@ ul.nav-links li a:hover {
     height: 60px;
     padding: 10px 15px;
     font-size: 1.8rem;
-    text-align: right;  
+    text-align: left;      /* Numbers start from left */
     color: #EDDB92;
     background-color: #100824;
     border: none;
     border-radius: 20px 20px 0 0;
-    overflow-x: auto;   /* Scroll if too long */
-    white-space: nowrap; /* Keep numbers on one line */
+    overflow-x: auto;      /* Scroll if too long */
+    white-space: nowrap;    /* Keep numbers on one line */
 }
 
 #display::-webkit-scrollbar {
-    display: none;      /* Hide scroll bar */
+    display: none; /* Hide scroll bar */
 }
 
 #keys {
@@ -150,7 +160,7 @@ button:hover {
     background-color: rgb(255, 63, 63);
 }
 
-/* Keyboard press effect */
+/* Keyboard press effect for calculator */
 button.active {
     transform: scale(0.95);
     background-color: #49269b !important;
