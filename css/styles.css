@@ -105,17 +105,17 @@ ul.nav-links li a:hover {
     height: 60px;
     padding: 10px 15px;
     font-size: 1.8rem;
-    text-align: left;      /* Numbers start from left */
+    text-align: left;       /* Numbers start on left */
     color: #EDDB92;
     background-color: #100824;
     border: none;
     border-radius: 20px 20px 0 0;
-    overflow-x: auto;      /* Scroll if too long */
-    white-space: nowrap;    /* Keep numbers on one line */
+    overflow-x: auto;       /* Scroll if too long */
+    white-space: nowrap;     /* Keep numbers on one line */
 }
 
 #display::-webkit-scrollbar {
-    display: none; /* Hide scroll bar */
+    display: none;
 }
 
 #keys {
