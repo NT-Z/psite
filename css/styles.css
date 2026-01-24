@@ -2,8 +2,13 @@
 html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    overflow-x: hidden; /* Prevent horizontal scroll */
     font-family: Arial, sans-serif;
-    background-color: white;
+    box-sizing: border-box;
+}
+*, *::before, *::after {
+    box-sizing: inherit;
 }
 
 /* ------------------ HEADER ------------------ */
@@ -27,9 +32,11 @@ h4 {
 }
 
 .LOGO {
-    height: 9vh;
+    height: 7vh;
+    max-width: 100%;
 }
 
+/* ------------------ NAV LINKS ------------------ */
 ul.nav-links {
     display: flex;
     flex-wrap: wrap;
@@ -42,9 +49,10 @@ ul.nav-links {
 ul.nav-links li a {
     text-decoration: none;
     color: #EDDB92;
-    padding: 10px 15px;
+    padding: 8px 12px;
     border-radius: 20px;
     display: inline-block;
+    font-size: 1rem;
     transition: all 0.3s;
 }
 
@@ -56,6 +64,7 @@ ul.nav-links li a:hover {
 /* ------------------ PAGE CONTENT ------------------ */
 .page-content {
     max-width: 1200px;
+    width: 100%;
     margin: 2em auto;
     padding: 0 1em;
 }
@@ -73,8 +82,9 @@ ul.nav-links li a:hover {
 
 /* ------------------ CALCULATOR ------------------ */
 #calculator {
-    margin: 2em auto;
+    width: 100%;
     max-width: 400px;
+    margin: 2em auto;
     background-color: #EDDB92;
     border-radius: 25px;
     overflow: hidden;
@@ -83,13 +93,19 @@ ul.nav-links li a:hover {
 #display {
     width: 100%;
     height: 60px;
-    padding: 15px;
-    font-size: 2rem;
-    text-align: right;
+    padding: 10px 15px;
+    font-size: 1.8rem;
+    text-align: right;  
     color: #EDDB92;
     background-color: #100824;
     border: none;
     border-radius: 20px 20px 0 0;
+    overflow-x: auto;   /* Scroll if too long */
+    white-space: nowrap; /* Keep numbers on one line */
+}
+
+#display::-webkit-scrollbar {
+    display: none;      /* Hide scroll bar */
 }
 
 #keys {
@@ -109,7 +125,7 @@ button {
     font-size: 2rem;
     font-weight: bold;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, transform 0.1s;
 }
 
 button:hover {
@@ -134,33 +150,29 @@ button:hover {
     background-color: rgb(255, 63, 63);
 }
 
-/* ------------------ RESPONSIVE (PHONES) ------------------ */
+/* Keyboard press effect */
+button.active {
+    transform: scale(0.95);
+    background-color: #49269b !important;
+}
+
+/* ------------------ RESPONSIVE ------------------ */
+@media (max-width: 900px) {
+    h4 { font-size: 1.3rem; }
+    ul.nav-links li a { font-size: 0.9rem; padding: 6px 10px; }
+}
+
 @media (max-width: 600px) {
-    .container {
-        height: auto;
-        padding: 0.5em;
-    }
+    .container { height: auto; padding: 0.5em; }
+    h4 { font-size: 1.1rem; margin-bottom: 0.3em; }
+    ul.nav-links { justify-content: center; }
+    ul.nav-links li a { font-size: 0.8rem; padding: 4px 8px; }
+    #calculator { max-width: 95vw; margin: 1.5em auto; }
+    #display { font-size: 1.5rem; height: 50px; padding: 8px 10px; }
+    button { font-size: 1.3rem; }
+}
 
-    h4 {
-        font-size: 1.2rem;
-    }
-
-    ul.nav-links li a {
-        padding: 5px 10px;
-        font-size: 0.9rem;
-    }
-
-    #calculator {
-        max-width: 95%;
-    }
-
-    #display {
-        font-size: 1.5rem;
-        height: 50px;
-        padding: 10px;
-    }
-
-    button {
-        font-size: 1.3rem;
-    }
+@media (max-width: 400px) {
+    #display { font-size: 1.2rem; padding: 6px 8px; }
+    button { font-size: 1.1rem; }
 }
