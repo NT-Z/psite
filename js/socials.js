@@ -6,10 +6,10 @@
   // Use live providers first, then the last known photo if a request fails.
   const profiles = {
     discord: {label:"DISCORD PROFILE",name:"Zain",handle:"@z41n.01",bio:"My Discord profile and live activity.",url:`https://discord.com/users/${DISCORD_ID}`,button:"View Discord profile",avatar:null,stats:[["—","STATUS"],["—","PLATFORM"],["LIVE","PRESENCE"]]},
-    tiktok: {label:"TIKTOK PROFILE",name:"Zain Abid",handle:"@za1n.abid",bio:"TikTok profile. Follow along for my videos.",url:"https://www.tiktok.com/@za1n.abid",button:"View TikTok profile",avatar:"https://unavatar.io/tiktok/za1n.abid?fallback=false",stats:[["—","FOLLOWERS"],["—","LIKES"],["—","VIDEOS"]]},
-    instagram: {label:"INSTAGRAM PROFILE",name:"Zain Abid",handle:"@zain.abid0",bio:"Instagram profile. Find me over there.",url:"https://www.instagram.com/zain.abid0/",button:"View Instagram profile",avatar:"https://raw.githubusercontent.com/NT-Z/psite/main/images/social/instagram.jpg",stats:[["—","FOLLOWERS"],["—","FOLLOWING"],["—","POSTS"]]},
-    linkedin: {label:"LINKEDIN PROFILE",name:"Zain Abid",handle:"/in/zainabid01",bio:"Connect with me professionally on LinkedIn.",url:"https://www.linkedin.com/in/zainabid01/",button:"View LinkedIn profile",avatar:"https://unavatar.io/linkedin/user:zainabid01?fallback=false",stats:[["—","CONNECTIONS"],["—","FOLLOWERS"],["—","UPDATES"]]},
-    github: {label:"GITHUB PROFILE",name:"NT-Z",handle:"@NT-Z",bio:"Projects, experiments and things I'm building.",url:"https://github.com/NT-Z",button:"View GitHub profile",avatar:"https://github.com/NT-Z.png?size=256",stats:[["—","REPOSITORIES"],["—","FOLLOWERS"],["—","GISTS"]]}
+    tiktok: {label:"TIKTOK PROFILE",name:"Zain Abid",handle:"@za1n.abid",bio:"",url:"https://www.tiktok.com/@za1n.abid",button:"View TikTok profile",avatar:"https://unavatar.io/tiktok/za1n.abid?fallback=false"},
+    instagram: {label:"INSTAGRAM PROFILE",name:"Zain Abid",handle:"@zain.abid0",bio:"",url:"https://www.instagram.com/zain.abid0/",button:"View Instagram profile",avatar:"https://raw.githubusercontent.com/NT-Z/psite/main/images/social/instagram.jpg"},
+    linkedin: {label:"LINKEDIN PROFILE",name:"Zain Abid",handle:"/in/zainabid01",bio:"",url:"https://www.linkedin.com/in/zainabid01/",button:"View LinkedIn profile",avatar:"https://unavatar.io/linkedin/user:zainabid01?fallback=false"},
+    github: {label:"GITHUB PROFILE",name:"NT-Z",handle:"@NT-Z",bio:"",url:"https://github.com/NT-Z",button:"View GitHub profile",avatar:"https://github.com/NT-Z.png?size=256"}
   };
   const $ = id => document.getElementById(id);
   let selected = "discord", presence = null, socket = null, heartbeat = null, reconnectTimer = null, progressTimer = null;
@@ -46,6 +46,76 @@
       fallback.hidden = false;
     }
   }
+  const fields = {
+    tiktok: ['followers', 'following', 'likes', 'videos'],
+    instagram: ['followers', 'posts'],
+    github: ['followers', 'following', 'repositories', 'gists']
+  };
+  const snapshots = {
+    tiktok: { name: 'ZAIN', bio: '16\n10:12', followers: 1836, following: 234, likes: 431, videos: 2, updated: '2026-12-18' },
+    instagram: { name: 'ZAIN★', followers: 37, posts: 0, updated: '2026-12-18' },
+    github: { name: 'Z4', followers: 0, following: 0, repositories: 2, gists: 0, updated: '2026-12-18' }
+  };
+  const metrics = document.createElement('aside');
+  metrics.className = 'activity-card social-metrics';
+  metrics.hidden = true;
+  $('profile-panel').append(metrics);
+  style.textContent += `
+    #profile-bio { white-space:pre-line; overflow-wrap:anywhere; font-size:14px }
+    .identity-copy { min-width:0; overflow-wrap:anywhere }
+    #profile-panel[data-view] .profile-main { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start }
+    #profile-panel[data-view] .profile-topline { width:100% }
+    .social-metrics { justify-content:center; gap:18px; padding:24px; min-height:0 }
+    .social-metrics h4 { margin:0; font-size:11px; color:#b8b2f6; letter-spacing:1.6px; text-transform:uppercase }
+    .social-metrics dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin:0 }
+    .social-metrics dl div { display:flex; flex-direction:column-reverse; border-top:1px solid var(--line); padding-top:12px; gap:4px }
+    .social-metrics dt { font-size:13px; color:#b5bfd1; text-transform:capitalize }
+    .social-metrics dd { font:600 clamp(23px,4vw,32px)/1.15 'Space Grotesk',sans-serif; margin:0; overflow-wrap:anywhere }
+    .social-metrics small { color:#a1aec3; font-size:11px }
+    .social-metrics p { margin:0; line-height:1.55; color:#c1c9d6; font-size:14px }
+  `;
+  function add(parent, tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  function showMetrics(key) {
+    const data = snapshots[key];
+    metrics.replaceChildren();
+    $('profile-name').textContent = data?.name || profiles[key].name;
+    $('profile-bio').textContent = data?.bio || '';
+    $('profile-bio').hidden = !data?.bio;
+    if (!data) {
+      add(metrics, 'h4', 'LinkedIn');
+      add(metrics, 'p', 'Visit my LinkedIn profile to see my experience and connect with me.');
+      return;
+    }
+    add(metrics, 'h4', ({tiktok:'TikTok', instagram:'Instagram', github:'GitHub'})[key] + ' stats');
+    const list = add(metrics, 'dl', '');
+    for (const field of fields[key]) {
+      if (!Number.isSafeInteger(data[field]) || data[field] < 0) continue;
+      const item = add(list, 'div', '');
+      add(item, 'dt', field);
+      add(item, 'dd', data[field].toLocaleString('en-GB'));
+    }
+    const date = new Date(data.updated + 'T12:00:00Z');
+    add(metrics, 'small', 'Updated ' + date.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}));
+  }
+  async function loadProfiles() {
+    try {
+      const res = await fetch('https://raw.githubusercontent.com/NT-Z/psite/main/social-profiles.json');
+      if (!res.ok) return;
+      const data = await res.json();
+      for (const key of ['tiktok', 'instagram']) {
+        const row = data[key];
+        if (!row || !fields[key].every(k => Number.isSafeInteger(row[k]) && row[k] >= 0)) continue;
+        if (typeof row.updated !== 'string' || row.updated < snapshots[key].updated) continue;
+        snapshots[key] = row;
+        if (selected === key) showMetrics(key);
+      }
+    } catch { /* Keep the last verified profile snapshot. */ }
+  }
   async function loadGitHubProfile() {
     try {
       const response = await fetch("https://api.github.com/users/NT-Z");
@@ -53,12 +123,12 @@
       const data = await response.json();
       const github = profiles.github;
       github.avatar = data.avatar_url || github.avatar;
-      github.stats = [
-        [String(data.public_repos ?? "—"), "REPOSITORIES"],
-        [String(data.followers ?? "—"), "FOLLOWERS"],
-        [String(data.public_gists ?? "—"), "GISTS"]
-      ];
-      if (selected === "github") selectPlatform("github");
+      snapshots.github = {
+        name: data.name || data.login, bio: data.bio, followers: data.followers,
+        following: data.following, repositories: data.public_repos, gists: data.public_gists,
+        updated: new Date().toISOString().slice(0,10)
+      };
+      if (selected === 'github') selectPlatform('github');
     } catch (error) {
       console.warn("GitHub profile could not be loaded", error);
     }
@@ -204,7 +274,13 @@
     source.hidden = key !== "discord";
     $("profile-bio").textContent = p.bio;
     $("visit-link").href = p.url; $("visit-link").innerHTML = `${p.button} <span>↗</span>`;
-    p.stats.forEach((s,i)=>{$(`stat-${["one","two","three"][i]}`).textContent=s[0];$(`stat-${["one","two","three"][i]}-label`).textContent=s[1];});
+    const discord = key === 'discord';
+    $('profile-bio').hidden = false;
+    $('stats-grid').hidden = !discord;
+    $('activity-card').hidden = !discord;
+    metrics.hidden = discord;
+    $('profile-panel').toggleAttribute('data-view', !discord);
+    if (discord) p.stats.forEach((s,i)=>{$(`stat-${["one","two","three"][i]}`).textContent=s[0];$(`stat-${["one","two","three"][i]}-label`).textContent=s[1];});
     document.querySelector(".profile-live").className = "profile-live";
     $("status-label").textContent = key === "discord" ? "CONNECTING" : "PROFILE";
     if (key === "discord") {
@@ -213,11 +289,7 @@
     } else {
       stopProgress();
       $("spotify-content").hidden = true;
-      $("activity-empty").hidden = false;
-      $("activity-empty").querySelector("strong").textContent = "Platform profile";
-      $("activity-empty").querySelector("p").textContent = "Live statistics depend on each platform's API permissions. Visit the profile to see the latest information.";
-      $("activity-heading-text").textContent = "PROFILE PREVIEW";
-      $("last-updated").textContent = "PUBLIC PROFILE";
+      showMetrics(key);
     }
     const panel = $("profile-panel");
     panel.animate([{opacity:.55,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:260,easing:"ease-out"});
@@ -231,6 +303,6 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) fetchPresence();
   });
-  fetchPresence(); connectSocket(); loadGitHubProfile();
+  fetchPresence(); connectSocket(); loadGitHubProfile(); loadProfiles();
   window.addEventListener("beforeunload",()=>{clearInterval(heartbeat);clearInterval(progressTimer);clearTimeout(reconnectTimer);socket?.close();});
 })();
