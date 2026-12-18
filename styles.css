@@ -5,3 +5,43 @@
 @media(max-width:430px){.wrap,.topbar{width:calc(100% - 32px)}.top-links{gap:11px}.top-links a{font-size:10px}.hero h1{font-size:58px}.hero-subtitle{font-size:17px}.platform-tab{padding:10px 12px}.profile-identity{gap:12px}.profile-avatar{width:64px;height:64px}.identity-copy h3{font-size:20px}.stats-grid{gap:6px}.stat+ .stat{padding-left:10px}.about-card{padding:25px}.footer{font-size:9px}}
 
 .avatar-attribution{color:#697588;font-size:9px}.avatar-attribution:hover{color:#aab4c4}
+
+/* Midnight sky */
+:root{--bg:#060817;--text:#f6f7ff;--muted:#b2bad5;--line:#bcc9ff26;--cyan:#6df6e3;--accent:#bcaaff}
+body{isolation:isolate;background:var(--bg)}
+body:before{z-index:-3;mask-image:none;background:radial-gradient(ellipse at 75% 31%,#30245e,transparent 46%),radial-gradient(ellipse at 4% 48%,#101d3c,transparent 42%),#060817}
+.ambient{position:fixed;inset:-12%;width:auto;height:auto;border-radius:0;opacity:1;filter:none;z-index:-2;pointer-events:none}
+.ambient-one{background:
+ radial-gradient(ellipse 86% 58% at 8% 5%,transparent 71%,#5771ff09 83%,#8556ff47 98%,#bc8fff50 99.6%,#945fff33 100%,transparent 111%),
+ radial-gradient(ellipse 88% 59% at 7% 4%,transparent 88%,#cb93ff27 99.8%,transparent 100.1%),
+ radial-gradient(ellipse 86% 51% at 96% 100%,transparent 74%,#2357d62b 93%,#52ecd854 99.8%,#279cef30 100%,transparent 119%),
+ radial-gradient(ellipse 82% 47% at 94% 100%,transparent 83%,#69fff52b 99.8%,transparent 100.1%);
+ transform:rotate(-13deg);animation:sky 19s ease-in-out infinite alternate}
+.ambient-two{background:radial-gradient(ellipse 30% 32% at 82% 29%,#26e5da26,transparent),radial-gradient(ellipse 31% 38% at 44% 66%,#7146e733,transparent);animation:haze 14s ease-in-out infinite alternate}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:
+ radial-gradient(circle at 12% 15%,#defaff99 .85px,transparent 1.45px) 0 0/253px 217px,
+ radial-gradient(circle at 68% 63%,#dfcdff88 .8px,transparent 1.3px) 0 0/193px 159px,
+ radial-gradient(circle at 40% 47%,#bacdff66 .6px,transparent 1.15px) 0 0/131px 141px}
+@keyframes sky{from{transform:translate(-3%,-4%) rotate(-15deg)}to{transform:translate(4%,5%) rotate(-6deg)}}
+@keyframes haze{from{transform:translate(0,-6%)}to{transform:translate(-12%,8%)}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.hero-orbit{border-color:#c5b5ff40;animation:orbit 46s linear infinite}
+.orbit-b{border-color:#8dfff33b;animation:orbit 32s linear infinite reverse}
+.hero-orbit:before{content:'';position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:#e1daff;box-shadow:0 0 6px #fff,0 0 18px 5px #9c70ff}
+.orbit-b:before{top:100%;width:5px;height:5px;background:#aafff4;box-shadow:0 0 5px #fff,0 0 16px 4px #42e7dd}
+.gradient-text{background-image:linear-gradient(105deg,#d6adff 4%,#ada7ff 35%,#71daff 69%,#7affda)}
+.wordmark-mark,.profile-avatar,.avatar-wrap,.progress-track span{background:linear-gradient(125deg,#c8aaff,#7aecff 75%,#83ffd7)}
+.hero-card{background:radial-gradient(ellipse at 3% 0%,#6d4fba57,transparent 60%),linear-gradient(145deg,#171b3af5,#0a1026f5);border-color:#ccbfff59;box-shadow:inset 0 1px #ffffff1c,0 25px 70px #03061999,0 0 75px #8767ff23}
+.profile-panel,.about-card{background:linear-gradient(120deg,#181937f7,#0c122bf7 62%,#0b2030f5);border-color:#b9caff36;box-shadow:inset 0 1px #ffffff0d,0 24px 65px #02051255}
+.activity-card{background:#060c20ab;border-color:#9ad9ff29}
+.platform-tab,.top-contact,.scroll-icon{background:#101632e6;color:#d5dcfa;border-color:#bdd0ff38}
+.platform-tab.selected,.platform-tab:hover{background:linear-gradient(115deg,#463375,#173b54);border-color:#aeabff;box-shadow:0 4px 20px #926dff24;color:white}
+.visit-button{background:linear-gradient(115deg,#d6c6ff,#91f5ef);color:#0b1028}
+.hero-tags span{background:#bcaaff14;color:#d9dcff}
+.eyebrow,.profile-topline,.activity-heading,.tiny-live,.hero-card-top,.card-bottom,.handle,.muted,.profile-live,.stat span,.activity-footer,.footer,.privacy-note,.top-links,.about-copy .about-small,.identity-copy>p,.tab-arrow,.track-times,.activity-empty p{color:#afbcdb}
+.hero-copy,.section-heading{text-shadow:0 2px 14px #03061c66}
+.gradient-text{text-shadow:none}
+.top-links a:hover,.text-link,.scroll-cue{color:#a0f8ed}
+:focus-visible{outline:2px solid #82f9ee;outline-offset:3px}
+@media(max-width:760px){.ambient-one{opacity:.62}.hero-orbit{opacity:.72}.hero-copy{z-index:3}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ambient,.hero-orbit{animation:none}.platform-tab,.visit-button{transition:none}}
