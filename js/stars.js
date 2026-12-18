@@ -18,7 +18,7 @@
     sky.height = Math.round(h*ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);
     stars = Array.from({length:Math.min(155,Math.max(44,Math.round(w*h/8500)))},(_,i)=>({
-      x:random(0,w),y:random(0,h),size:random(.45,1.28),phase:random(0,6.283),
+      x:random(0,w),y:random(0,h),size:random(.65,1.55),phase:random(0,6.283),
       speed:random(.85,2.35),color:palette[i%4],spark:i%10===0
     }));
     restart();
@@ -37,7 +37,7 @@
     for (const s of stars) {
       const pulse = (.5+.5*Math.sin(t*.001*s.speed+s.phase))**2;
       const r = s.size*(.7+.45*pulse);
-      ctx.globalAlpha = .16+.78*pulse;
+      ctx.globalAlpha = .32+.68*pulse;
       ctx.fillStyle = s.color;
       ctx.beginPath();
       ctx.arc(s.x,s.y,r,0,Math.PI*2);
@@ -50,7 +50,7 @@
         for (let i=0;i<4;i++) {
           ctx.moveTo(0,0);
           ctx.lineTo(-1,0);
-          ctx.lineTo(0,5*pulse);
+          ctx.lineTo(0,6*pulse);
           ctx.lineTo(1,0);
           ctx.rotate(Math.PI/2);
         }
