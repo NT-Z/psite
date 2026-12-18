@@ -14,10 +14,21 @@
   const $ = id => document.getElementById(id);
   let selected = "discord", presence = null, socket = null, heartbeat = null, reconnectTimer = null, progressTimer = null;
 
+  // The page stylesheet sets display:grid on several hidden player elements.
+  const style = document.createElement("style");
+  style.textContent = "#profile-panel [hidden], .avatar-wrap [hidden] { display:none !important }";
+  document.head.append(style);
+  const liveBadge = document.querySelector(".activity-live-pill");
+  const source = document.querySelector(".activity-footer span");
+  $("album-art").onerror = () => {
+    $("album-art").hidden = true;
+    $("album-placeholder").hidden = false;
+  };
+
   function setOneAvatar(imgId, fallbackId, url) {
     const img = $(imgId), fallback = $(fallbackId);
     img.onerror = () => { img.hidden = true; fallback.hidden = false; };
-    img.removeAttribute("src");
+    if (url && img.getAttribute("src") === url && !img.hidden) return;
     if (url) {
       img.src = url;
       img.hidden = false;
@@ -27,10 +38,6 @@
       img.hidden = true;
       fallback.hidden = false;
     }
-  }
-  function setAvatar(url) {
-    setOneAvatar("profile-avatar-img", "profile-avatar-fallback", url);
-    setOneAvatar("hero-avatar-img", "hero-avatar", url);
   }
   async function loadGitHubProfile() {
     try {
@@ -52,7 +59,7 @@
   function setStatus(status) {
     const names = {online:"ONLINE",idle:"IDLE",dnd:"DO NOT DISTURB",offline:"OFFLINE"};
     $("status-label").textContent = names[status] || "UNKNOWN";
-    $("profile-live").className = "profile-live " + (status || "");
+    document.querySelector(".profile-live").className = "profile-live " + (status || "");
   }
   function formatTime(ms) {
     const seconds = Math.max(0, Math.floor(ms/1000));
@@ -89,11 +96,13 @@
     if (!data) return;
     presence = data;
     const user = data.discord_user || {};
-    // Keep Discord presence live in the activity panel, but do not overwrite
-    // whichever social profile the visitor currently has selected.
-    if (selected === "discord") {
+    {
       const avatar = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith("a_")?"gif":"png"}?size=256` : "";
-      setAvatar(avatar);
+      setOneAvatar("hero-avatar-img", "hero-avatar", avatar);
+      if (selected !== "discord") return;
+      liveBadge.hidden = false;
+      source.hidden = false;
+      setOneAvatar("profile-avatar-img", "profile-avatar-fallback", avatar);
       const display = user.global_name || user.display_name || user.username || "Zain";
       $("profile-name").textContent = display;
       $("profile-handle").textContent = user.username ? `@${user.username}` : "@z41n.01";
@@ -119,6 +128,7 @@
       }
     }
   }
+  let subscribed = false;
   function connectSocket() {
     try {
       socket = new WebSocket(LANYARD_SOCKET);
@@ -128,18 +138,47 @@
           clearInterval(heartbeat);
           heartbeat = setInterval(() => { if(socket?.readyState===WebSocket.OPEN) socket.send(JSON.stringify({op:3})); }, msg.d.heartbeat_interval);
           socket.send(JSON.stringify({op:2,d:{subscribe_to_id:DISCORD_ID}}));
-        } else if (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE") renderDiscord(msg.d);
+        } else if (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE") { subscribed = true; renderDiscord(msg.d); }
       };
-      socket.onclose = () => { clearInterval(heartbeat); reconnectTimer = setTimeout(connectSocket,5000); };
+      socket.onclose = () => { subscribed = false; clearInterval(heartbeat); reconnectTimer = setTimeout(connectSocket,5000); };
       socket.onerror = () => socket.close();
     } catch(e) { console.warn("Lanyard socket unavailable",e); }
   }
+  let pending = false;
+  function waiting(failed = false) {
+    if (selected !== "discord") return;
+    showNoSpotify();
+    liveBadge.hidden = true;
+    $("status-label").textContent = failed ? "UNAVAILABLE" : "CONNECTING";
+    $("activity-empty").querySelector("strong").textContent = failed ? "Activity unavailable" : "Checking Discord…";
+    $("activity-empty").querySelector("p").textContent = failed ? "Trying again shortly." : "";
+    $("last-updated").textContent = failed ? "RETRYING" : "WAITING FOR DATA";
+    for (const id of ["stat-one","stat-two","stat-three"]) $(id).textContent = "—";
+  }
   async function fetchPresence() {
+    if (pending) return;
+    pending = true;
+    const previous = presence;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    let data;
     try {
-      const response = await fetch(LANYARD_REST,{cache:"no-store"});
+      const response = await fetch(LANYARD_REST,{cache:"no-store", signal:controller.signal});
       const json = await response.json();
-      if (json.success && json.data && !presence) renderDiscord(json.data);
-    } catch(e) { $("status-label").textContent = "UNAVAILABLE"; }
+      if (response.ok && json.success) data = json.data;
+    } catch (error) {
+      console.warn("Lanyard request failed",error);
+    } finally {
+      clearTimeout(timeout);
+      pending = false;
+    }
+    // A newer WebSocket event wins over a slow HTTP response.
+    if (previous !== presence) return;
+    if (data) renderDiscord(data);
+    else if (!presence || !subscribed) {
+      presence = null;
+      waiting(true);
+    }
   }
   function selectPlatform(key) {
     selected = key;
@@ -151,15 +190,17 @@
     $("platform-label").textContent = p.label;
     $("profile-name").textContent = p.name;
     $("profile-handle").textContent = p.handle;
-    if (key !== "discord") setAvatar(p.avatar);
+    setOneAvatar("profile-avatar-img", "profile-avatar-fallback", p.avatar);
+    liveBadge.hidden = true;
+    source.hidden = key !== "discord";
     $("profile-bio").textContent = p.bio;
     $("visit-link").href = p.url; $("visit-link").innerHTML = `${p.button} <span>↗</span>`;
     p.stats.forEach((s,i)=>{$(`stat-${["one","two","three"][i]}`).textContent=s[0];$(`stat-${["one","two","three"][i]}-label`).textContent=s[1];});
-    $("profile-live").className = "profile-live";
+    document.querySelector(".profile-live").className = "profile-live";
     $("status-label").textContent = key === "discord" ? "CONNECTING" : "PROFILE";
     if (key === "discord") {
       $("profile-bio").textContent = "My Discord profile and live activity.";
-      if (presence) renderDiscord(presence); else fetchPresence();
+      if (presence) renderDiscord(presence); else { waiting(); fetchPresence(); }
     } else {
       stopProgress();
       $("spotify-content").hidden = true;
@@ -174,6 +215,13 @@
   }
   document.querySelectorAll(".platform-tab").forEach(btn => btn.addEventListener("click",()=>selectPlatform(btn.dataset.platform)));
   $("year").textContent = new Date().getFullYear();
+  waiting();
+  setInterval(() => {
+    if (!document.hidden && !subscribed) fetchPresence();
+  }, 15000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) fetchPresence();
+  });
   fetchPresence(); connectSocket(); loadGitHubProfile();
   window.addEventListener("beforeunload",()=>{clearInterval(heartbeat);clearInterval(progressTimer);clearTimeout(reconnectTimer);socket?.close();});
 })();
