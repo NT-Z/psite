@@ -1,0 +1,76 @@
+name: Refresh social avatars
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avatars.yml']
+permissions:
+  contents: write
+concurrency: social-avatars
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public profile pictures and keep previous images on failure
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, urllib.request, urllib.parse, time
+          dest = pathlib.Path('images/social')
+          dest.mkdir(parents=True, exist_ok=True)
+
+          def get(url):
+              with urllib.request.urlopen(url, timeout=18) as r:
+                  data = r.read(4_000_001)
+                  if len(data) > 4_000_000:
+                      raise ValueError('Unexpected size')
+                  return data
+
+          def instagram():
+              html = get('https://www.instagram.com/zain.abid0/embed/').decode()
+              for part in html.split('"contextJSON":')[1:]:
+                  ctx = json.loads(json.JSONDecoder().raw_decode(part)[0]).get('context', {})
+                  if ctx.get('username') == 'zain.abid0':
+                      url = ctx['profile_pic_url']
+                      u = urllib.parse.urlsplit(url)
+                      if u.scheme == 'https' and u.hostname.endswith(('.cdninstagram.com', '.fbcdn.net')):
+                          return url
+              raise ValueError('Missing Instagram photo')
+
+          sources = {
+              'instagram': instagram,
+              'linkedin': lambda: 'https://unavatar.io/linkedin/user:zainabid01?fallback=false',
+              'tiktok': lambda: 'https://unavatar.io/tiktok/za1n.abid?fallback=false',
+          }
+          for name, resolve in sources.items():
+              for attempt in range(2):
+                  try:
+                      data = get(resolve())
+                      if len(data) < 500 or not data.startswith(bytes.fromhex('ffd8ff')) or not data.endswith(bytes.fromhex('ffd9')):
+                          raise ValueError('Expected JPEG')
+                      (dest / (name + '.jpg')).write_bytes(data)
+                      print(name, len(data), 'bytes')
+                      break
+                  except Exception as err:
+                      print(name, type(err).__name__, getattr(err, 'code', ''))
+                      if attempt == 0:
+                          time.sleep(3)
+                      else:
+                          print('::warning::Keeping previous ' + name + ' photo')
+          PY
+      - name: Save changed photos only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for name in instagram linkedin tiktok; do
+            file="images/social/$name.jpg"
+            if test -f "$file"; then git add -- "$file"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh public social profile photos'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
