@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Fetch public profile pictures and keep previous images on failure
         run: |
           python3 - <<'PY'
@@ -29,11 +29,46 @@ jobs:
                       raise ValueError('Unexpected size')
                   return data
 
+          import re, datetime
+          profile_file = pathlib.Path('social-profiles.json')
+          profiles = json.loads(profile_file.read_text()) if profile_file.exists() else {}
+          today = datetime.date.today().isoformat()
+
+          def save(key, name, bio, **stats):
+              if not all(type(v) is int and v >= 0 for v in stats.values()):
+                  raise ValueError('Invalid counts')
+              profiles[key] = dict(name=name, bio=bio or '', updated=today, **stats)
+              profile_file.write_text(json.dumps(profiles, indent=2, ensure_ascii=False, sort_keys=True) + chr(10))
+              print('Updated', key, 'public profile')
+
+          def tiktok():
+              page = get('https://www.tiktok.com/@za1n.abid').decode()
+              tag = re.search(r'<script[^>]*id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>', page)
+              data = json.JSONDecoder().raw_decode(page[tag.end():].lstrip())[0]
+              info = data['__DEFAULT_SCOPE__']['webapp.user-detail']['userInfo']
+              user, counts = info['user'], info['stats']
+              if user['uniqueId'] != 'za1n.abid' or user.get('privateAccount'):
+                  raise ValueError('Public account unavailable')
+              save('tiktok', user['nickname'], user.get('signature'), followers=counts['followerCount'], following=counts['followingCount'], likes=counts['heartCount'], videos=counts['videoCount'])
+
+          for attempt in range(2):
+              try:
+                  tiktok()
+                  break
+              except Exception as err:
+                  print('TikTok profile:', type(err).__name__)
+                  if attempt == 0:
+                      time.sleep(3)
+                  else:
+                      print('::warning::TikTok stats unavailable, keeping last snapshot')
+
           def instagram():
               html = get('https://www.instagram.com/zain.abid0/embed/').decode()
               for part in html.split('"contextJSON":')[1:]:
                   ctx = json.loads(json.JSONDecoder().raw_decode(part)[0]).get('context', {})
                   if ctx.get('username') == 'zain.abid0':
+                      if 'followers_count' in ctx and 'posts_count' in ctx:
+                          save('instagram', ctx['full_name'], ctx.get('biography'), followers=ctx['followers_count'], posts=ctx['posts_count'])
                       url = ctx['profile_pic_url']
                       u = urllib.parse.urlsplit(url)
                       if u.scheme == 'https' and u.hostname.endswith(('.cdninstagram.com', '.fbcdn.net')):
@@ -61,7 +96,7 @@ jobs:
                       else:
                           print('::warning::Keeping previous ' + name + ' photo')
           PY
-      - name: Save changed photos only
+      - name: Save changed public profile data and photos
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -69,8 +104,9 @@ jobs:
             file="images/social/$name.jpg"
             if test -f "$file"; then git add -- "$file"; fi
           done
+          if test -f social-profiles.json; then git add -- social-profiles.json; fi
           if ! git diff --cached --quiet; then
-            git commit -m 'Refresh public social profile photos'
+            git commit -m 'Refresh public profiles and photos'
             git pull --rebase origin main
             git push origin HEAD:main
           fi
