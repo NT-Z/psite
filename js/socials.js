@@ -142,8 +142,112 @@
     const seconds = Math.max(0, Math.floor(ms/1000));
     return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
   }
+  // Keep the timed lyric separate from the progress display and its live region.
+  const player = $('spotify-content');
+  const lyricBox = document.createElement('div');
+  lyricBox.id = 'timed-lyrics';
+  lyricBox.setAttribute('aria-live','off');
+  lyricBox.hidden = true;
+  const lines = ['previous','current','next'].map(name => {
+    const line = document.createElement('span');
+    line.className = name;
+    lyricBox.append(line);
+    return line;
+  });
+  player.append(lyricBox);
+  style.textContent += `
+    #spotify-content.with-lyrics{grid-template-columns:82px minmax(0,1fr);row-gap:10px}
+    .with-lyrics .spotify-link{grid-column:1;align-self:center;margin:0;line-height:1.5;white-space:nowrap}
+    #timed-lyrics{grid-column:2;min-width:0;text-align:center;align-self:center;margin:0 0 10px}
+    #timed-lyrics span{display:block;font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#a6b0cf;min-height:16px}
+    #timed-lyrics .current{font-weight:700;font-size:14px;line-height:18px;min-height:36px;display:flex;align-items:center;justify-content:center;white-space:normal;overflow-wrap:anywhere;color:#bdeaff}
+    @supports(background-clip:text){#timed-lyrics .current{background:linear-gradient(105deg,#dec0ff,#86f4ff);background-clip:text;color:transparent}}
+    @media(max-width:560px){#spotify-content.with-lyrics{grid-template-columns:64px minmax(0,1fr)}#timed-lyrics{grid-column:1/-1;grid-row:3;margin:0}.with-lyrics .spotify-link{grid-column:1/-1;text-align:center;padding:5px;margin-bottom:8px}}
+    @media(forced-colors:active){#timed-lyrics .current{color:CanvasText}}
+  `;
+  const lyricCache = new Map();
+  let lyricKey = '', lyricTimer, lyricRequest, cues = [], cueIndex = -2;
+  function clearLyrics() {
+    clearTimeout(lyricTimer);
+    lyricRequest?.abort();
+    lyricRequest = null;
+    lyricKey = '';
+    cues = [];
+    cueIndex = -2;
+    lyricBox.hidden = true;
+    player.classList.remove('with-lyrics');
+    lines.forEach(el => el.textContent = '');
+  }
+  function parseLRC(text) {
+    const rows = [];
+    for (const row of text.split(/\r?\n/)) {
+      const stamps = [...row.matchAll(/\[(\d+):(\d{2})(?:[.:](\d+))?\]/g)];
+      const words = row.replace(/\[[\d.:]+\]/g,'').trim();
+      for (const [,m,s,f] of stamps) {
+        rows.push({at:60000*Number(m)+1000*Number(s)+Math.round(1000*Number('0.'+(f||'0'))),words});
+      }
+    }
+    return rows.sort((a,b)=>a.at-b.at);
+  }
+  function syncLyrics(start,end) {
+    clearTimeout(lyricTimer);
+    const elapsed = Date.now()-start;
+    if (elapsed>=end-start) return clearLyrics();
+    if (!cues.length) return;
+    let i=-1;
+    while(i+1<cues.length && cues[i+1].at<=elapsed) i++;
+    if (cueIndex!==i) {
+      cueIndex=i;
+      lines.forEach((el,j)=>el.textContent=cues[i+j-1]?.words || (j===1?'♪':''));
+      lyricBox.hidden=false;
+      player.classList.add('with-lyrics');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        lyricBox.animate([{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220});
+      }
+    }
+    const next=Math.min(cues[i+1]?.at ?? Infinity,end-start);
+    lyricTimer=setTimeout(()=>syncLyrics(start,end),Math.max(10,next-elapsed));
+  }
+  const norm = text => String(text||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const baseTitle = title => norm(String(title).replace(/\s*[([](?:feat\.?|ft\.?)\s+.*$/i,''));
+  async function startLyrics(track,start,end) {
+    const artist = track.artist?.split(';')[0].trim();
+    if (!artist || !track.song || end<=Date.now() || !(end>start)) return clearLyrics();
+    const key = track.track_id || track.song+'|'+artist;
+    if (key===lyricKey && cues.length) return syncLyrics(start,end);
+    clearLyrics();
+    lyricKey = key;
+    if (lyricCache.has(key)) {
+      cues = lyricCache.get(key);
+      return syncLyrics(start,end);
+    }
+    const controller = new AbortController();
+    lyricRequest = controller;
+    const timeout=setTimeout(()=>controller.abort(),10000);
+    try {
+      const q=track.song+' '+artist;
+      const res=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({q}),{
+        signal:controller.signal,referrerPolicy:'no-referrer',credentials:'omit'
+      });
+      if (!res.ok) return;
+      const results=await res.json();
+      if (controller.signal.aborted || lyricKey!==key) return;
+      const length=(end-start)/1000;
+      const candidates=results.filter(row=>row.syncedLyrics && !row.instrumental &&
+        Math.abs(row.duration-length)<=2 && baseTitle(row.trackName)===baseTitle(track.song) &&
+        (' '+norm(row.artistName)+' ').includes(' '+norm(artist)+' '));
+      const rank=row=>(norm(row.trackName)===norm(track.song)?0:4)+Math.abs(row.duration-length);
+      const found=candidates.sort((a,b)=>rank(a)-rank(b))[0];
+      cues=found ? parseLRC(found.syncedLyrics) : [];
+      if (lyricCache.size>=12) lyricCache.delete(lyricCache.keys().next().value);
+      lyricCache.set(key,cues);
+      syncLyrics(start,end);
+    } catch { /* The player remains usable if a lyric request fails. */ }
+    finally { clearTimeout(timeout); }
+  }
   function stopProgress() { if (progressTimer) clearInterval(progressTimer); progressTimer = null; }
   function showNoSpotify() {
+    clearLyrics();
     stopProgress();
     $("spotify-content").hidden = true;
     $("activity-empty").hidden = false;
@@ -161,6 +265,7 @@
     else $("spotify-link").hidden = true;
     const start = track.timestamps?.start || Date.now(), end = track.timestamps?.end || start;
     stopProgress();
+    startLyrics(track,start,end);
     const update = () => {
       const now = Date.now(), duration = Math.max(0,end-start), elapsed = Math.max(0,Math.min(duration,now-start));
       $("progress-fill").style.width = duration ? `${elapsed/duration*100}%` : "0%";
@@ -288,6 +393,7 @@
       if (presence) renderDiscord(presence); else { waiting(); fetchPresence(); }
     } else {
       stopProgress();
+      clearLyrics();
       $("spotify-content").hidden = true;
       showMetrics(key);
     }

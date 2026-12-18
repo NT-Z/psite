@@ -1,12 +1,52 @@
 // Decorative star layer for the existing midnight sky.
 (() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const root = document.documentElement;
+  const control = document.createElement('button');
+  control.type='button';
+  control.className='sky-control';
+  const css = document.createElement('style');
+  css.textContent = `
+    body:before{z-index:0}
+    body:after,.ambient{z-index:1}
+    body>.topbar,body>main,body>.footer{position:relative;z-index:3}
+    .sky-control{font:500 12px "DM Sans",sans-serif;border:1px solid #8acfff59;background:#10152cc9;border-radius:22px;padding:9px 13px;color:#c5f6ff;cursor:pointer;vertical-align:middle;margin-left:14px}
+    .sky-control:before{content:'✦';margin-right:6px;color:#96ffe3}
+    .sky-control[aria-pressed=false]:before{color:#adb4cb}
+    .sky-control:hover{background:#29234c}
+    html[data-sky=off] .ambient,html[data-sky=off] .hero-orbit{animation:none}
+    html[data-sky=on] .ambient-one{animation:sky 19s ease-in-out infinite alternate}
+    html[data-sky=on] .ambient-two{animation:haze 14s ease-in-out infinite alternate}
+    html[data-sky=on] .orbit-a{animation:orbit 46s linear infinite}
+    html[data-sky=on] .orbit-b{animation:orbit 32s linear infinite reverse}
+    @media(max-width:380px){.sky-control{margin-left:6px;padding:8px;font-size:11px}}
+  `;
+  document.head.append(css);
+  document.querySelector('.scroll-cue')?.after(control);
+  let choice;
+  try { choice=localStorage.getItem('sky-motion'); } catch {}
+  let moving;
+  function motion() {
+    moving=choice==='on'||(choice!=='off'&&!reduced.matches);
+    root.dataset.sky=moving?'on':'off';
+    control.setAttribute('aria-pressed',String(moving));
+    control.textContent=moving?'Live sky on':'Live sky off';
+    control.title=moving?'Pause the stars and background':'Animate the stars and background';
+  }
+  motion();
+  control.addEventListener('click',()=>{
+    choice=moving?'off':'on';
+    try { localStorage.setItem('sky-motion',choice); } catch {}
+    motion();
+    if(ctx) restart();
+  });
   const sky = document.createElement('canvas');
   sky.setAttribute('aria-hidden', 'true');
-  sky.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1';
+  sky.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';
   const ctx = sky.getContext('2d');
   if (!ctx) return;
   document.body.prepend(sky);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
   const random = (a,b) => a + Math.random() * (b-a);
   const palette = ['#ccedff','#ffffff','#e2d4ff','#a2eeff'];
   let w,h,stars=[],frame,last=0,next=0,meteor=null;
@@ -59,7 +99,7 @@
       }
     }
     ctx.globalAlpha = 1;
-    if (t>=next && !reduced.matches) shoot(t);
+    if (t>=next && moving) shoot(t);
     if (!meteor) return;
     const m = meteor, p = (t-m.start)/m.duration;
     if (p>=1) {meteor=null;return;}
@@ -92,10 +132,12 @@
     last=performance.now();
     next=last+random(2000,5200);
     draw(last);
-    if (!reduced.matches) frame=requestAnimationFrame(tick);
+    if (moving) frame=requestAnimationFrame(tick);
   }
   window.addEventListener('resize',resize);
   document.addEventListener('visibilitychange',restart);
-  reduced.addEventListener('change',restart);
+  const changeMotion = () => {motion();restart();};
+  if (reduced.addEventListener) reduced.addEventListener('change', changeMotion);
+  else reduced.addListener(changeMotion);
   resize();
 })();
