@@ -2,34 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Home - Zain Abid</title>
+<meta name="description" content="Zain Abid's website: live updates from his socials.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
 
-<header>
+<header class="site-header">
     <div class="container">
-        <h4>Zain Abid</h4>
+        <a href="index.html" class="brand"><img src="./images/LOGO.PNG" class="LOGO" alt="Zain Abid logo"><h4>Zain Abid</h4></a>
         <ul class="nav-links">
-            <li><a class="home" href="index.html">Home</a></li>
+            <li><a class="home" href="index.html" aria-current="page">Home</a></li>
             <li><a class="about" href="about.html">About</a></li>
-            <li><a class="dis" href="./schl/Gsite.html"><b>(;</b> </a></li> 
-            <li><a class="support" href="suport.html">Support</a></li> 
+            <li><a class="dis" href="./schl/Gsite.html"><b>(;</b></a></li>
+            <li><a class="support" href="suport.html">Support</a></li>
         </ul>
-        <a href="#"><img src="./images/LOGO.PNG" class="LOGO" alt="Logo"></a>
     </div>
 </header>
 
-<div class="page-content">
-    <p><b>Welcome to Zain Abid's Website</b></p>
-    <p>This is the home page. Add your content here.</p>
+<main class="page-content">
+    <section class="hero">
+        <h1>Hi, I'm Zain.</h1>
+        <p>Here's what I've been up to lately, pulled live from my accounts.</p>
+        <div id="social-links" class="link-row"></div>
+    </section>
 
-    
-</div>
+    <section class="feed-section" aria-labelledby="feed-title">
+        <h2 id="feed-title">Latest from my socials</h2>
+        <div id="feed" class="feed"></div>
+    </section>
 
+</main>
 
+<footer class="site-footer">© <span id="year"></span> Zain Abid</footer>
+
+<script src="./js/socials.js"></script>
 </body>
 </html>
-
