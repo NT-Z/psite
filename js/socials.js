@@ -3,24 +3,51 @@
   const DISCORD_ID = "761278809567657996";
   const LANYARD_SOCKET = "wss://api.lanyard.rest/socket";
   const LANYARD_REST = `https://api.lanyard.rest/v1/users/${DISCORD_ID}`;
+  // Unavatar resolves public social profile pictures automatically.
   const profiles = {
-    discord: {label:"DISCORD PROFILE",name:"Zain",handle:"@z41n.01",bio:"My Discord profile and live activity.",url:`https://discord.com/users/${DISCORD_ID}`,button:"View Discord profile",stats:[["—","STATUS"],["—","PLATFORM"],["LIVE","PRESENCE"]]},
-    tiktok: {label:"TIKTOK PROFILE",name:"Zain Abid",handle:"@za1n.abid",bio:"TikTok profile. Follow along for my videos.",url:"https://www.tiktok.com/@za1n.abid",button:"View TikTok profile",stats:[["—","FOLLOWERS"],["—","LIKES"],["—","VIDEOS"]]},
-    instagram: {label:"INSTAGRAM PROFILE",name:"Zain Abid",handle:"@zain.abid0",bio:"Instagram profile. Find me over there.",url:"https://www.instagram.com/zain.abid0/",button:"View Instagram profile",stats:[["—","FOLLOWERS"],["—","FOLLOWING"],["—","POSTS"]]},
-    linkedin: {label:"LINKEDIN PROFILE",name:"Zain Abid",handle:"/in/zainabid01",bio:"Connect with me professionally on LinkedIn.",url:"https://www.linkedin.com/in/zainabid01/",button:"View LinkedIn profile",stats:[["—","CONNECTIONS"],["—","FOLLOWERS"],["—","UPDATES"]]},
-    github: {label:"GITHUB PROFILE",name:"NT-Z",handle:"@NT-Z",bio:"Projects, experiments and things I'm building.",url:"https://github.com/NT-Z",button:"View GitHub profile",stats:[["—","REPOSITORIES"],["—","FOLLOWERS"],["—","GISTS"]]}
+    discord: {label:"DISCORD PROFILE",name:"Zain",handle:"@z41n.01",bio:"My Discord profile and live activity.",url:`https://discord.com/users/${DISCORD_ID}`,button:"View Discord profile",avatar:null,stats:[["—","STATUS"],["—","PLATFORM"],["LIVE","PRESENCE"]]},
+    tiktok: {label:"TIKTOK PROFILE",name:"Zain Abid",handle:"@za1n.abid",bio:"TikTok profile. Follow along for my videos.",url:"https://www.tiktok.com/@za1n.abid",button:"View TikTok profile",avatar:"https://unavatar.io/tiktok/za1n.abid?ttl=24h",stats:[["—","FOLLOWERS"],["—","LIKES"],["—","VIDEOS"]]},
+    instagram: {label:"INSTAGRAM PROFILE",name:"Zain Abid",handle:"@zain.abid0",bio:"Instagram profile. Find me over there.",url:"https://www.instagram.com/zain.abid0/",button:"View Instagram profile",avatar:"https://unavatar.io/instagram/zain.abid0?ttl=24h",stats:[["—","FOLLOWERS"],["—","FOLLOWING"],["—","POSTS"]]},
+    linkedin: {label:"LINKEDIN PROFILE",name:"Zain Abid",handle:"/in/zainabid01",bio:"Connect with me professionally on LinkedIn.",url:"https://www.linkedin.com/in/zainabid01/",button:"View LinkedIn profile",avatar:"https://unavatar.io/linkedin/user:zainabid01?ttl=24h",stats:[["—","CONNECTIONS"],["—","FOLLOWERS"],["—","UPDATES"]]},
+    github: {label:"GITHUB PROFILE",name:"NT-Z",handle:"@NT-Z",bio:"Projects, experiments and things I'm building.",url:"https://github.com/NT-Z",button:"View GitHub profile",avatar:null,stats:[["—","REPOSITORIES"],["—","FOLLOWERS"],["—","GISTS"]]}
   };
   const $ = id => document.getElementById(id);
   let selected = "discord", presence = null, socket = null, heartbeat = null, reconnectTimer = null, progressTimer = null;
 
+  function setOneAvatar(imgId, fallbackId, url) {
+    const img = $(imgId), fallback = $(fallbackId);
+    img.onerror = () => { img.hidden = true; fallback.hidden = false; };
+    img.removeAttribute("src");
+    if (url) {
+      img.src = url;
+      img.hidden = false;
+      fallback.hidden = true;
+    } else {
+      img.removeAttribute("src");
+      img.hidden = true;
+      fallback.hidden = false;
+    }
+  }
   function setAvatar(url) {
-    if (!url) return;
-    ["profile-avatar-img","hero-avatar-img"].forEach(id => {
-      const img = $(id); img.src = url; img.hidden = false;
-      img.onerror = () => { img.hidden = true; };
-    });
-    $("profile-avatar-fallback").hidden = true;
-    $("hero-avatar").hidden = true;
+    setOneAvatar("profile-avatar-img", "profile-avatar-fallback", url);
+    setOneAvatar("hero-avatar-img", "hero-avatar", url);
+  }
+  async function loadGitHubProfile() {
+    try {
+      const response = await fetch("https://api.github.com/users/NT-Z");
+      if (!response.ok) return;
+      const data = await response.json();
+      const github = profiles.github;
+      github.avatar = data.avatar_url || null;
+      github.stats = [
+        [String(data.public_repos ?? "—"), "REPOSITORIES"],
+        [String(data.followers ?? "—"), "FOLLOWERS"],
+        [String(data.public_gists ?? "—"), "GISTS"]
+      ];
+      if (selected === "github") selectPlatform("github");
+    } catch (error) {
+      console.warn("GitHub profile could not be loaded", error);
+    }
   }
   function setStatus(status) {
     const names = {online:"ONLINE",idle:"IDLE",dnd:"DO NOT DISTURB",offline:"OFFLINE"};
@@ -120,6 +147,7 @@
     $("platform-label").textContent = p.label;
     $("profile-name").textContent = p.name;
     $("profile-handle").textContent = p.handle;
+    if (key !== "discord") setAvatar(p.avatar);
     $("profile-bio").textContent = p.bio;
     $("visit-link").href = p.url; $("visit-link").innerHTML = `${p.button} <span>↗</span>`;
     p.stats.forEach((s,i)=>{$(`stat-${["one","two","three"][i]}`).textContent=s[0];$(`stat-${["one","two","three"][i]}-label`).textContent=s[1];});
@@ -142,6 +170,6 @@
   }
   document.querySelectorAll(".platform-tab").forEach(btn => btn.addEventListener("click",()=>selectPlatform(btn.dataset.platform)));
   $("year").textContent = new Date().getFullYear();
-  fetchPresence(); connectSocket();
+  fetchPresence(); connectSocket(); loadGitHubProfile();
   window.addEventListener("beforeunload",()=>{clearInterval(heartbeat);clearInterval(progressTimer);clearTimeout(reconnectTimer);socket?.close();});
 })();
