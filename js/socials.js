@@ -89,16 +89,20 @@
     if (!data) return;
     presence = data;
     const user = data.discord_user || {};
-    const avatar = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith("a_")?"gif":"png"}?size=256` : "";
-    setAvatar(avatar);
-    const display = user.global_name || user.display_name || user.username || "Zain";
-    $("profile-name").textContent = display;
-    $("profile-handle").textContent = user.username ? `@${user.username}` : "@z41n.01";
-    $("profile-bio").textContent = "My Discord profile and live activity.";
-    setStatus(data.discord_status || "offline");
-    $("stat-one").textContent = (data.discord_status || "offline").toUpperCase();
-    $("stat-two").textContent = data.active_on_discord_desktop ? "Desktop" : data.active_on_discord_mobile ? "Mobile" : "—";
-    $("stat-three").textContent = data.listening_to_spotify ? "Spotify" : (data.activities?.length ? "Active" : "—");
+    // Keep Discord presence live in the activity panel, but do not overwrite
+    // whichever social profile the visitor currently has selected.
+    if (selected === "discord") {
+      const avatar = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith("a_")?"gif":"png"}?size=256` : "";
+      setAvatar(avatar);
+      const display = user.global_name || user.display_name || user.username || "Zain";
+      $("profile-name").textContent = display;
+      $("profile-handle").textContent = user.username ? `@${user.username}` : "@z41n.01";
+      $("profile-bio").textContent = "My Discord profile and live activity.";
+      setStatus(data.discord_status || "offline");
+      $("stat-one").textContent = (data.discord_status || "offline").toUpperCase();
+      $("stat-two").textContent = data.active_on_discord_desktop ? "Desktop" : data.active_on_discord_mobile ? "Mobile" : "—";
+      $("stat-three").textContent = data.listening_to_spotify ? "Spotify" : (data.activities?.length ? "Active" : "—");
+    }
     $("last-updated").textContent = "UPDATED " + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
     if (data.listening_to_spotify && data.spotify) showSpotify(data.spotify);
     else {
