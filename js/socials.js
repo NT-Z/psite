@@ -374,7 +374,11 @@
     $("profile-handle").textContent = p.handle;
     const backup = ["instagram", "tiktok", "linkedin"].includes(key)
       ? "images/social/" + key + ".jpg" : null;
-    setOneAvatar("profile-avatar-img", "profile-avatar-fallback", p.avatar, backup);
+    // Use one shared LinkedIn image URL per UTC day instead of a long-lived cached URL.
+    const day = new Date().toISOString().slice(0,10).replaceAll("-", "");
+    const avatar = key === "linkedin" ? p.avatar + "&v=" + day : p.avatar;
+    const fallback = key === "linkedin" ? backup + "?v=" + day : backup;
+    setOneAvatar("profile-avatar-img", "profile-avatar-fallback", avatar, fallback);
     liveBadge.hidden = true;
     source.hidden = key !== "discord";
     $("profile-bio").textContent = p.bio;
