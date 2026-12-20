@@ -16,6 +16,14 @@
     .spotify-content .track-meta strong { white-space: normal; }
     .hero-copy:has(:focus-visible) { opacity: 1 !important; transform: none !important; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .id-unit { position: relative; display: grid; min-width: 0; z-index: 1; transform: rotate(2deg); pointer-events: none; }
+    .id-unit .hero-card { grid-area: 1/1; place-self: center; transform: none; }
+    .id-unit .hero-orbit { grid-area: auto; inset: 50% auto auto 50%; translate: -50% -50%; place-self: start; animation: none; }
+    @media (max-width:760px) { .id-unit { grid-area: 2/1; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .id-unit .hero-orbit { animation: orbit 46s linear infinite; }
+      .id-unit .orbit-b { animation: orbit 32s linear infinite reverse; }
+    }
     .flight { display: flow-root; overflow: clip; }
     .flight-light, .flight-stars, .card-glint { position: absolute; pointer-events: none; opacity: 0; }
     .flight-light {
@@ -66,6 +74,7 @@
         <p class="hero-description">My socials, what I'm listening to, and a little bit of what I get up to online.</p>
         <a class="scroll-cue" href="#socials"><span class="scroll-icon">↓</span> Explore my socials</a>
       </div>
+      <div class="id-unit">
       <div class="hero-card">
         <div class="hero-card-top"><span>PROFILE / 001</span><span class="tiny-live"><i></i> LIVE LINKS</span></div>
         <div class="avatar-wrap"><div class="avatar-fallback" id="hero-avatar">Z</div><img id="hero-avatar-img" alt="Zain's profile picture" hidden></div>
@@ -75,6 +84,7 @@
         <div class="card-bottom"><span>BASED ONLINE</span><span>UK&nbsp; ↗</span></div>
       </div>
       <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
+      </div>
     </section>
     </div>
 
@@ -139,7 +149,7 @@
     const hero = stage.querySelector('.hero');
     const card = hero.querySelector('.hero-card');
     const copy = hero.querySelector('.hero-copy');
-    const rings = hero.querySelectorAll('.hero-orbit');
+    const unit = hero.querySelector('.id-unit');
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     function layer(name, parent=hero, tag='div') {
       const el = document.createElement(tag);
@@ -194,7 +204,7 @@
       const delay=Math.max(0,h-vh);
       start=stage.getBoundingClientRect().top+scrollY+delay;
       span=travel+Math.min(h,vh)*.74;
-      const cx=card.offsetLeft+card.offsetWidth/2, cy=card.offsetTop+card.offsetHeight/2;
+      const cx=unit.offsetLeft+unit.offsetWidth/2, cy=unit.offsetTop+unit.offsetHeight/2;
       const dx=w/2-cx, dy=h-Math.min(h,vh)/2-cy;
       for (const el of [glow,...fields]) {
         el.style.left=cx+'px'; el.style.top=cy+'px';
@@ -209,15 +219,11 @@
         })]);
       }
       track(copy,(p,f)=>({opacity:1-ease(.02,.32,p),transform:'translateY('+(-72*f)+'px) scale('+(1-.08*f)+')'}));
-      track(card,(p,f,z,move)=>{
+      track(unit,(p,f,z,move)=>{
         const turn=Math.sin(Math.PI*f);
         return {opacity:1-ease(.55,.805,p),transform:move+'perspective(1150px) rotateY('+(-17*turn)+'deg) rotateX('+(5*turn+10*z)+'deg) rotateZ('+(2-2*f-3*turn)+'deg) scale('+(1+(compact?-.06:.06)*f+1.44*z*z)+')'};
       });
       track(shine,p=>({transform:'translateX('+(-120+240*ease(.08,.6,p))+'%)'}));
-      rings.forEach((ring,i)=>track(ring,(p,f,z,move)=>({
-        opacity:(compact ? .72 : 1)*(1-ease(.42,.74,p)),
-        transform:move+'rotate('+(i?-1:1)*f*150+'deg) scale('+(1+.11*f+z*(.9+i*.4))+')'
-      })));
       track(glow,(p,f,z,move)=>({opacity:ease(.25,.72,p)*(1-ease(.74,.94,p)),transform:move+'translate(-50%,-50%) rotate(-9deg) scale('+(.7+.55*z)+')'}));
       fields.forEach((field,i)=>track(field,(p,f,z,move)=>({
         opacity:ease(.12+i*.18,.56+i*.1,p)*(1-ease(.66,.86,p)),
