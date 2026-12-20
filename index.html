@@ -131,7 +131,7 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     canvas.setAttribute('aria-hidden','true');
-    canvas.style.cssText = 'position:absolute;left:50%;top:0;pointer-events:none;transform:translateX(-50%)';
+    canvas.style.cssText = 'position:absolute;left:50%;top:0;pointer-events:none;transform:translateX(-50%);-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 76%,transparent)';
     hero.prepend(canvas);
     const tau = 2*Math.PI;
     const limit = x => Math.min(1,Math.max(0,x));
@@ -203,8 +203,8 @@
       const burst = ease(.48,.75,p)*(1-ease(.75,.99,p));
       const turn = Math.sin(Math.PI*focus);
       // Blend the horizontal glide into the rise, without an abrupt pin release.
-      const lift = ease(.34,1,p)*(span-travel);
-      const hold = Math.min(span,Math.max(0,distance))-lift;
+      const lift = ease(.49,1.06,p)*(span-travel);
+      const hold = Math.min(span,p*span+42,Math.max(0,distance))-lift;
       const x = dx*focus, y = hold+dy*focus;
       const active = p>0 && p<1;
       const move = 'translate3d('+x+'px,'+y+'px,0)';
@@ -236,7 +236,7 @@
       last=now;
       const gap = target-p;
       if (Math.abs(gap)>.46 || distance>span+60 || distance< -30) p=target;
-      else p += gap*(1-Math.exp(-dt/64));
+      else p += gap*(1-Math.exp(-dt/(68-44*ease(.04,.28,Math.abs(gap)))));
       if (Math.abs(target-p)<.00025) p=target;
       if (painted!==p) { paint(distance); painted=p; }
       if (target!==p) frame=requestAnimationFrame(tick);
