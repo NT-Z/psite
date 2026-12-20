@@ -16,7 +16,7 @@
     .spotify-content .track-meta strong { white-space: normal; }
     .hero-copy:has(:focus-visible) { opacity: 1 !important; transform: none !important; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-    .flight { display: flow-root; }
+    .flight { display: flow-root; overflow: clip; }
     .flight-light, .flight-stars, .card-glint { position: absolute; pointer-events: none; opacity: 0; }
     .flight-light {
       width: min(134vw, 840px); aspect-ratio: 1;
@@ -198,7 +198,7 @@
       const dx=w/2-cx, dy=h-Math.min(h,vh)/2-cy;
       for (const el of [glow,...fields]) {
         el.style.left=cx+'px'; el.style.top=cy+'px';
-        if (el!==glow) el.style.width=el.style.height=Math.min(1080,Math.max(w,h)*1.18)+'px';
+        if (el!==glow) el.style.width=el.style.height=Math.min(1024,h*1.08)+'px';
       }
       const tracks=[];
       function track(el, fn) {
@@ -220,8 +220,8 @@
       })));
       track(glow,(p,f,z,move)=>({opacity:ease(.25,.72,p)*(1-ease(.74,.94,p)),transform:move+'translate(-50%,-50%) rotate(-9deg) scale('+(.7+.55*z)+')'}));
       fields.forEach((field,i)=>track(field,(p,f,z,move)=>({
-        opacity:ease(.12+i*.18,.56+i*.1,p)*(1-ease(.68,.94,p)),
-        transform:move+'translate(-50%,-50%) rotate('+(f*4+z*6)+'deg) scale('+(.56+f*.31+z*(.84+i*.8))+')'
+        opacity:ease(.12+i*.18,.56+i*.1,p)*(1-ease(.66,.86,p)),
+        transform:move+'translate(-50%,-50%) rotate('+(f*4+z*6)+'deg) scale('+(.56+f*.31+z*(.44+i*.33))+')'
       })));
       ['.section-heading','.platform-rail','.profile-panel'].forEach((s,i)=>track(document.querySelector('#socials '+s),p=>{
         const a=1-ease(.35+i*.08,.85+i*.075,p);
@@ -230,7 +230,7 @@
       // Use the hero wrapper as the scroll range, independent of live profile height.
       if (window.ViewTimeline && CSS.supports('animation-range: exit-crossing 0px exit-crossing 100px')) {
         try {
-          const timeline=new ViewTimeline({subject:stage,axis:'block',inset:['0px','0px']});
+          const timeline=new ViewTimeline({subject:stage,axis:'block',inset:'0px'});
           for (const [el,keys] of tracks) {
             animations.push(el.animate(keys,{timeline,fill:'both',rangeStart:'exit-crossing '+delay+'px',rangeEnd:'exit-crossing '+(delay+span)+'px'}));
           }
