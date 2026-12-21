@@ -55,6 +55,20 @@
       #about .about-card { grid-template-columns: 36% minmax(0,1fr); }
       #about .about-copy { max-width: 68ch; }
     }
+    #about { padding-bottom: 24px; }
+    #contact { padding-bottom: clamp(40px,7vw,92px); }
+    .contact-card { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:clamp(24px,4vw,46px); border:1px solid #b9caff36; border-radius:22px; background:linear-gradient(120deg,#181937f7,#0c122bf7 62%,#0b2030f5); }
+    #contact-title { margin:0; font-size:clamp(34px,4vw,42px); font-weight:600; letter-spacing:-.045em; }
+    .contact-card p { color:#bcc8e0; font-size:15px; line-height:1.6; margin:10px 0 0; }
+    .contact-links { display:flex; flex-wrap:wrap; gap:12px; }
+    .contact-links a { display:flex; align-items:center; gap:12px; min-height:50px; padding:12px 16px; border:1px solid #bdd0ff38; border-radius:13px; background:#101632e6; font-size:15px; font-weight:600; color:#edf1ff; }
+    .contact-links svg { width:20px; height:20px; fill:none; stroke:#c3b8ff; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .contact-links a:last-child svg,.contact-links span { color:#a0f8ed; stroke:currentColor; }
+    .contact-links span { margin-left:auto; }
+    .contact-links a:hover,.contact-links a:focus-visible { border-color:#aeabff; background:#24244b; }
+    @media (max-width:900px) { .contact-card { flex-direction:column; align-items:stretch; } .contact-links a { flex:1 0 auto; } }
+    @media (max-width:500px) { .contact-links { flex-direction:column; } .topbar .wordmark>span:last-child { display:none; } }
+    @media (max-width:360px) { .top-links { gap:9px; } .contact-links a { padding:12px; gap:8px; font-size:14px; } }
   </style>
   <script defer src="js/stars.js?v=sky3"></script>
   <script defer src="js/socials.js?v=797fee1"></script>
@@ -64,9 +78,9 @@
   <header class="topbar">
     <a class="wordmark" href="#home" aria-label="Zain Abid home"><span class="wordmark-mark">Z</span><span>zainabid<span class="muted">.site</span></span></a>
     <nav class="top-links" aria-label="Main navigation">
-      <a class="active" href="#home">Home</a><a href="#socials">Socials</a><a href="#about">About</a>
+      <a class="active" href="#home">Home</a><a href="#socials">Socials</a><a href="#about">About</a><a href="#contact">Contact</a>
     </nav>
-    <a class="top-contact" href="mailto:hello@zainabid.site">Get in touch <span>↗</span></a>
+    <a class="top-contact" href="mailto:zain@zainabid.site" aria-label="Email Zain">Get in touch <span>↗</span></a>
   </header>
 
   <main id="home">
@@ -148,6 +162,25 @@
           <p>My long-term ambition is to build a career within the technology and cybersecurity industry, continually developing my expertise and contributing to innovative projects.</p>
           <a href="https://github.com/NT-Z" target="_blank" rel="noopener" class="text-link">Explore my GitHub <span>↗</span></a></div>
         <div class="about-decoration">Z<span>.</span></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="contact" aria-labelledby="contact-title">
+      <div class="contact-card">
+        <div>
+          <h2 id="contact-title">Contact <span class="gradient-text">me.</span></h2>
+          <p>Feel free to reach out on Discord or by email.</p>
+        </div>
+        <div class="contact-links">
+          <a href="https://discord.com/users/761278809567657996" target="_blank" rel="noopener">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-13 8l-5 1 1.4-4.3A9 9 0 1 1 21 11Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/></svg>
+            Discord <span aria-hidden="true">↗</span>
+          </a>
+          <a href="mailto:zain@zainabid.site">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+            zain@zainabid.site <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
     </section>
   </main>
