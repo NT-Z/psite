@@ -50,6 +50,11 @@
       body::before,body::after { height: 100lvh; }
       .ambient { height: 124lvh; }
     }
+    #about .about-copy p { margin-bottom: 1.1em; }
+    @media (min-width:941px) {
+      #about .about-card { grid-template-columns: 36% minmax(0,1fr); }
+      #about .about-copy { max-width: 68ch; }
+    }
   </style>
   <script defer src="js/stars.js?v=sky3"></script>
   <script defer src="js/socials.js?v=797fee1"></script>
@@ -135,7 +140,13 @@
     <section class="about-section wrap" id="about">
       <div class="about-card">
         <div><div class="eyebrow">A LITTLE ABOUT ME</div><h2>More than just a<br><span class="gradient-text">username.</span></h2></div>
-        <div class="about-copy"><p>Welcome to my little corner of the internet. This is where you can find my social profiles, follow what I'm working on, and see what I'm listening to.</p><p class="about-small">More about me and my projects coming soon.</p><a href="https://github.com/NT-Z" target="_blank" rel="noopener" class="text-link">Explore my GitHub <span>↗</span></a></div>
+        <div class="about-copy">
+          <p>Hi, I’m Zain Abid, a 17-year-old aspiring technology professional from Middlesbrough, England, with a strong interest in cybersecurity, digital infrastructure and software development.</p>
+          <p>I’m currently studying a Level 3 T Level in Cybersecurity, where I’m developing my technical knowledge while building practical experience through independent projects and hands-on experimentation.</p>
+          <p>I’m particularly interested in understanding how technology works behind the scenes, from computer systems and networking to programming, web development and cybersecurity. I enjoy exploring new technologies, solving technical problems and developing solutions independently.</p>
+          <p>Outside of my studies, I actively work on personal technology projects, expanding my experience with hardware, software, APIs and web technologies. Beyond technology, I enjoy playing video games, watching films and listening to music. I appreciate having a balance between learning new things, working on projects and simply enjoying my free time.</p>
+          <p>My long-term ambition is to build a career within the technology and cybersecurity industry, continually developing my expertise and contributing to innovative projects.</p>
+          <a href="https://github.com/NT-Z" target="_blank" rel="noopener" class="text-link">Explore my GitHub <span>↗</span></a></div>
         <div class="about-decoration">Z<span>.</span></div>
       </div>
     </section>
