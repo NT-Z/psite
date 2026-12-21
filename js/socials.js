@@ -12,7 +12,7 @@
     github: {label:"GITHUB PROFILE",name:"NT-Z",handle:"@NT-Z",bio:"",url:"https://github.com/NT-Z",button:"View GitHub profile",avatar:"https://github.com/NT-Z.png?size=256"}
   };
   const $ = id => document.getElementById(id);
-  let selected = "discord", presence = null, socket = null, heartbeat = null, reconnectTimer = null, progressTimer = null;
+  let selected = "linkedin", presence = null, socket = null, heartbeat = null, reconnectTimer = null, progressTimer = null;
 
   // The page stylesheet sets display:grid on several hidden player elements.
   const style = document.createElement("style");
@@ -280,7 +280,6 @@
     const user = data.discord_user || {};
     {
       const avatar = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith("a_")?"gif":"png"}?size=256` : "";
-      setOneAvatar("hero-avatar-img", "hero-avatar", avatar);
       if (selected !== "discord") return;
       liveBadge.hidden = false;
       source.hidden = false;
@@ -379,6 +378,7 @@
     const avatar = key === "linkedin" ? p.avatar + "&v=" + day : p.avatar;
     const fallback = key === "linkedin" ? backup + "?v=" + day : backup;
     setOneAvatar("profile-avatar-img", "profile-avatar-fallback", avatar, fallback);
+    if (key === "linkedin") setOneAvatar("hero-avatar-img", "hero-avatar", avatar, fallback);
     liveBadge.hidden = true;
     source.hidden = key !== "discord";
     $("profile-bio").textContent = p.bio;
@@ -406,7 +406,7 @@
   }
   document.querySelectorAll(".platform-tab").forEach(btn => btn.addEventListener("click",()=>selectPlatform(btn.dataset.platform)));
   $("year").textContent = new Date().getFullYear();
-  waiting();
+  selectPlatform(selected);
   setInterval(() => {
     if (!document.hidden && !subscribed) fetchPresence();
   }, 15000);
