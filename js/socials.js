@@ -361,6 +361,7 @@
       waiting(true);
     }
   }
+  let linkedInRefresh;
   function selectPlatform(key) {
     selected = key;
     document.querySelectorAll(".platform-tab").forEach(btn => {
@@ -377,8 +378,23 @@
     const day = new Date().toISOString().slice(0,10).replaceAll("-", "");
     const avatar = key === "linkedin" ? p.avatar + "&v=" + day : p.avatar;
     const fallback = key === "linkedin" ? backup + "?v=" + day : backup;
-    setOneAvatar("profile-avatar-img", "profile-avatar-fallback", avatar, fallback);
-    if (key === "linkedin") setOneAvatar("hero-avatar-img", "hero-avatar", avatar, fallback);
+    if (key === "linkedin") {
+      // Show the saved photo immediately while the daily image loads.
+      if (linkedInRefresh?.src !== avatar) {
+        const fresh = linkedInRefresh = new Image();
+        fresh.onload = () => {
+          if (fresh !== linkedInRefresh) return;
+          setOneAvatar("hero-avatar-img", "hero-avatar", avatar, fallback);
+          if (selected === "linkedin") setOneAvatar("profile-avatar-img", "profile-avatar-fallback", avatar, fallback);
+        };
+        fresh.src = avatar;
+      }
+      const photo = linkedInRefresh.naturalWidth ? avatar : fallback;
+      setOneAvatar("hero-avatar-img", "hero-avatar", photo, photo === avatar ? fallback : null);
+      setOneAvatar("profile-avatar-img", "profile-avatar-fallback", photo, photo === avatar ? fallback : null);
+    } else {
+      setOneAvatar("profile-avatar-img", "profile-avatar-fallback", avatar, fallback);
+    }
     liveBadge.hidden = true;
     source.hidden = key !== "discord";
     $("profile-bio").textContent = p.bio;
